@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html class="light" lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BAUSTELLE — Prototyp</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-tertiary": "#ffffff", "on-primary": "#ffffff", "surface-bright": "#f7f9fb",
+          "inverse-surface": "#2d3133", "inverse-primary": "#ffb786", "error": "#ba1a1a",
+          "on-secondary": "#ffffff", "on-tertiary-fixed": "#0b1c30", "tertiary-fixed": "#d3e4fe",
+          "surface": "#f7f9fb", "on-tertiary-container": "#26364a", "surface-variant": "#e0e3e5",
+          "secondary-fixed-dim": "#bec6e0", "secondary": "#565e74", "primary-fixed-dim": "#ffb786",
+          "secondary-container": "#dae2fd", "tertiary": "#505f76", "tertiary-container": "#8f9fb7",
+          "on-primary-fixed-variant": "#723600", "primary-fixed": "#ffdcc6", "on-error": "#ffffff",
+          "on-primary-container": "#572800", "on-primary-fixed": "#311300", "surface-tint": "#964900",
+          "on-surface": "#191c1e", "surface-container-lowest": "#ffffff", "surface-container-highest": "#e0e3e5",
+          "surface-container-high": "#e6e8ea", "primary-container": "#f57c00", "inverse-on-surface": "#eff1f3",
+          "primary": "#964900", "surface-dim": "#d8dadc", "error-container": "#ffdad6",
+          "on-error-container": "#93000a", "surface-container": "#eceef0", "on-secondary-fixed": "#131b2e",
+          "surface-container-low": "#f2f4f6", "secondary-fixed": "#dae2fd", "on-background": "#191c1e",
+          "background": "#f7f9fb", "outline-variant": "#dec1af", "outline": "#8b7263",
+          "on-secondary-fixed-variant": "#3f465c", "on-tertiary-fixed-variant": "#38485d",
+          "tertiary-fixed-dim": "#b7c8e1", "on-surface-variant": "#574235", "on-secondary-container": "#5c647a"
+        },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        spacing: { "unit": "8px", "margin-desktop": "32px", "container-max": "1280px", "gutter": "24px", "margin-mobile": "16px", "touch-target-min": "48px" },
+        fontFamily: { "sans": ["Inter", "sans-serif"], "mono": ["JetBrains Mono", "monospace"] },
+        fontSize: {
+          "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+          "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+          "display-lg": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+          "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+          "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; background-color: #f7f9fb; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; display: inline-block; line-height: 1; vertical-align: middle; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f7f9fb; }
+  ::-webkit-scrollbar-thumb { background: #8b7263; border-radius: 10px; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .precision-card { background:#fff; border:1px solid rgba(139,114,99,0.15); box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); border-radius:0.75rem; }
+  .modern-card { background:#fff; border:1px solid #e6e8ea; border-radius:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+  .active-scale:active { transform: scale(0.98); }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:#964900 !important; box-shadow:0 0 0 2px rgba(150,73,0,0.1); }
+  .recording-pulse { animation: pulse-ring 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+  @keyframes pulse-ring { 0%{transform:scale(0.95);box-shadow:0 0 0 0 rgba(245,124,0,0.6);} 70%{transform:scale(1);box-shadow:0 0 0 15px rgba(245,124,0,0);} 100%{transform:scale(0.95);box-shadow:0 0 0 0 rgba(245,124,0,0);} }
+  .waveform-bar { background-color:#f57c00; border-radius:4px; width:3px; transition:height 0.12s ease; }
+  .report-shadow { box-shadow:0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); }
+  @media (min-width:768px){ .a4-container { width:210mm; min-height:297mm; } }
+  .view-enter { animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from{opacity:0;} to{opacity:1;} }
+  .field { width:100%; height:48px; padding:0 16px; border:1px solid #dec1af; border-radius:.5rem; background:#fff; font-size:16px; }
+  .fieldta { width:100%; padding:12px 16px; border:1px solid #dec1af; border-radius:.5rem; background:#fff; font-size:16px; resize:none; }
+</style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<div id="app"></div>
+<div class="fixed inset-0 pointer-events-none opacity-[0.02] z-[-1]" style="background-image: radial-gradient(#964900 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+<script>
+/* ================================================================== */
+/*  BAUSTELLE Prototype — client-side SPA, mock data only             */
+/*  Model: Company > Project > Site > (Assignment) > Worker           */
+/*         Worker DailyReport is scoped to a Site (inherits Project)  */
+/* ================================================================== */
+
+const USERS = {
+  "worker@baustelle.de":  { id: "u-marco",  name: "Marco Rossi",  first: "Marco",  role: "worker",  title: "Facharbeiter / Polier", lang: "IT" },
+  "manager@baustelle.de": { id: "u-marcus", name: "Marcus Weber", first: "Marcus", role: "manager", title: "Projektleitung",        lang: "DE" },
+};
+
+const STATUS_STYLE = {
+  "Geprüft":     "bg-green-100 text-green-700",
+  "Eingereicht": "bg-blue-100 text-blue-700",
+  "Entwurf":     "bg-amber-100 text-amber-700",
+};
+
+/* --------------------------- Seed data ---------------------------- */
+const seedWorkers = () => ([
+  { id: "u-marco",   name: "Marco Rossi",      lang: "IT" },
+  { id: "u-andrzej", name: "Andrzej Kowalski", lang: "PL" },
+  { id: "u-mehmet",  name: "Mehmet Yılmaz",    lang: "TR" },
+  { id: "u-ion",     name: "Ion Popescu",      lang: "RO" },
+  { id: "u-goran",   name: "Goran Marković",   lang: "BS" },
+]);
+
+const seedProjects = () => ([
+  { id: "p-linden", name: "Wohnanlage Lindenstraße", client: "Stadtbau GmbH", start: "2024-01-15", status: "Aktiv", managerId: "u-marcus", progress: 60,
+    sites: [
+      { id: "s-linden-a", name: "Abschnitt A · Rohbau",   address: "Lindenstraße 42, 80331 München", status: "Aktiv" },
+      { id: "s-linden-c", name: "Abschnitt C · Fassade",  address: "Lindenstraße 48, 80331 München", status: "Aktiv" },
+    ] },
+  { id: "p-buro", name: "Büropark West", client: "Siemens AG", start: "2024-03-01", status: "Aktiv", managerId: "u-marcus", progress: 75,
+    sites: [ { id: "s-buro-1", name: "Bauabschnitt West", address: "Solmsstraße 18, 60486 Frankfurt", status: "Aktiv" } ] },
+  { id: "p-kh", name: "Krankenhaus Neubau", client: "Klinikum München", start: "2024-02-10", status: "Aktiv", managerId: "u-marcus", progress: 25,
+    sites: [ { id: "s-kh-1", name: "Haupttrakt Nord", address: "Kölner Platz 1, 80804 München", status: "Aktiv" } ] },
+]);
+
+const seedAssignments = () => ([
+  { userId: "u-marco",   siteId: "s-linden-a" },
+  { userId: "u-marco",   siteId: "s-linden-c" },
+  { userId: "u-marco",   siteId: "s-buro-1" },
+  { userId: "u-andrzej", siteId: "s-linden-a" },
+  { userId: "u-mehmet",  siteId: "s-buro-1" },
+  { userId: "u-ion",     siteId: "s-kh-1" },
+]);
+
+const seedReports = () => ([
+  { id: "STR-2024-0524", title: "Abnahmeprüfung EG",  projectId: "p-linden", projectName: "Wohnanlage Lindenstraße", siteId: "s-linden-a", siteName: "Abschnitt A · Rohbau", date: "24.05.2024", time: "14:20", status: "Geprüft",     authorId: "u-marco", author: "Marco Rossi" },
+  { id: "STR-2024-0523", title: "Materiallieferung",  projectId: "p-linden", projectName: "Wohnanlage Lindenstraße", siteId: "s-linden-c", siteName: "Abschnitt C · Fassade", date: "24.05.2024", time: "09:15", status: "Eingereicht", authorId: "u-marco", author: "Marco Rossi" },
+  { id: "STR-2024-0522", title: "Mängelliste Balkon", projectId: "p-buro",   projectName: "Büropark West",          siteId: "s-buro-1",   siteName: "Bauabschnitt West",  date: "23.05.2024", time: "17:45", status: "Entwurf",     authorId: "u-mehmet", author: "Mehmet Yılmaz" },
+]);
+
+/* --------------------------- State -------------------------------- */
+const load = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb() : v; } catch { return fb(); } };
+const state = {
+  user:        JSON.parse(localStorage.getItem("bst_user") || "null"),
+  projects:    load("bst_projects", seedProjects),
+  workers:     load("bst_workers", seedWorkers),
+  assignments: load("bst_assignments", seedAssignments),
+  reports:     load("bst_reports", seedReports),
+};
+function save() {
+  localStorage.setItem("bst_user", JSON.stringify(state.user));
+  localStorage.setItem("bst_projects", JSON.stringify(state.projects));
+  localStorage.setItem("bst_workers", JSON.stringify(state.workers));
+  localStorage.setItem("bst_assignments", JSON.stringify(state.assignments));
+  localStorage.setItem("bst_reports", JSON.stringify(state.reports));
+}
+
+/* --------------------------- Model helpers ------------------------ */
+function siteCtx(siteId) { for (const p of state.projects) { const s = p.sites.find(x => x.id === siteId); if (s) return { site: s, project: p }; } return null; }
+function workerSites(userId) { return state.assignments.filter(a => a.userId === userId).map(a => siteCtx(a.siteId)).filter(Boolean); }
+function siteWorkers(siteId) { const ids = state.assignments.filter(a => a.siteId === siteId).map(a => a.userId); return state.workers.filter(w => ids.includes(w.id)); }
+function projectWorkers(projectId) { const p = state.projects.find(x => x.id === projectId); if (!p) return []; const sids = p.sites.map(s => s.id); const ids = [...new Set(state.assignments.filter(a => sids.includes(a.siteId)).map(a => a.userId))]; return state.workers.filter(w => ids.includes(w.id)); }
+function projectReports(projectId) { return state.reports.filter(r => r.projectId === projectId); }
+function siteReports(siteId) { return state.reports.filter(r => r.siteId === siteId); }
+function isAssigned(userId, siteId) { return state.assignments.some(a => a.userId === userId && a.siteId === siteId); }
+const initials = (name) => name.split(/\s+/).map(n => n[0]).join("").slice(0,2).toUpperCase();
+
+/* --------------------------- Router ------------------------------- */
+const app = document.getElementById("app");
+let cleanup = null;
+function navigate(route) { location.hash = route; }
+function rerender() { router(); }
+
+const MANAGER_ONLY = ["/projects", "/project", "/project-new", "/site-new", "/assign", "/team"];
+const WORKER_ONLY  = ["/new"];
+
+function router() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  const hash = location.hash.replace(/^#/, "") || "/";
+  const [path, query] = hash.split("?");
+  const params = Object.fromEntries(new URLSearchParams(query || ""));
+
+  if (!state.user && path !== "/login") return navigate("/login");
+  if (state.user && path === "/login") return navigate(home());
+  if (state.user) {
+    if (MANAGER_ONLY.includes(path) && state.user.role !== "manager") return navigate(home());
+    if (WORKER_ONLY.includes(path)  && state.user.role !== "worker")  return navigate(home());
+  }
+
+  const routes = {
+    "/login": renderLogin, "/worker": renderWorkerHome, "/manager": renderManagerDashboard,
+    "/new": renderNewReport, "/preview": () => renderPreview(params.id),
+    "/projects": renderProjects, "/project": () => renderProjectDetail(params.id),
+    "/project-new": renderProjectForm, "/site-new": renderSiteForm,
+    "/assign": () => renderAssign(params.siteId), "/reports": renderReports, "/profile": renderProfile,
+    "/team": renderTeam,
+  };
+  const fn = routes[path] || renderNotFound;
+  app.innerHTML = "";
+  const view = document.createElement("div");
+  view.className = "view-enter";
+  view.innerHTML = fn(params);
+  app.appendChild(view);
+  window.scrollTo(0, 0);
+  if (fn._after) fn._after(params);
+}
+window.addEventListener("hashchange", router);
+window.addEventListener("DOMContentLoaded", router);
+
+/* --------------------------- Auth --------------------------------- */
+function home() { return state.user.role === "manager" ? "/manager" : "/worker"; }
+function login(email) {
+  const u = USERS[(email || "").trim().toLowerCase()];
+  if (!u) return false;
+  state.user = u; save(); navigate(home()); return true;
+}
+function logout() { state.user = null; localStorage.removeItem("bst_user"); navigate("/login"); }
+
+/* --------------------------- UI helpers --------------------------- */
+function icon(name, cls = "") { return `<span class="material-symbols-outlined ${cls}">${name}</span>`; }
+
+function topBar(rightHtml = "") {
+  return `<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-white/80 backdrop-blur-md border-b border-surface-container-high">
+    <div class="flex items-center gap-2">
+      <div class="bg-primary p-1.5 rounded-lg">${icon("construction", "text-white text-[20px]")}</div>
+      <span class="font-bold text-lg tracking-tight text-on-surface">BAUSTELLE</span>
+    </div>
+    <div class="flex items-center gap-3">${rightHtml}</div>
+  </header>`;
+}
+function subBar(title, backRoute, rightHtml = "") {
+  return `<header class="fixed top-0 w-full z-50 flex items-center justify-between px-margin-mobile h-16 bg-white/85 backdrop-blur-md border-b border-surface-container-high">
+    <button onclick="navigate('${backRoute}')" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors">${icon("arrow_back_ios_new","text-on-surface text-[20px]")}</button>
+    <h1 class="text-lg font-semibold text-on-surface truncate px-2">${title}</h1>
+    <div class="w-10 flex justify-end">${rightHtml}</div>
+  </header>`;
+}
+function bottomNav(active) {
+  const role = state.user.role;
+  const items = [
+    { key: home(),      icon: "dashboard",      label: role === "manager" ? "Home" : "Dashboard" },
+    ...(role === "manager" ? [{ key: "/projects", icon: "architecture", label: "Projekte" }] : []),
+    { key: "/reports",  icon: "description",     label: "Berichte" },
+    { key: "/profile",  icon: "account_circle",  label: "Profil" },
+  ];
+  return `<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center h-20 px-2 bg-white/95 backdrop-blur-md border-t border-surface-container">
+    ${items.map(it => {
+      const on = it.key === active;
+      return `<button onclick="navigate('${it.key}')" class="flex flex-col items-center justify-center flex-1 ${on ? "text-primary" : "text-secondary hover:text-primary"} transition-all duration-200">
+        <div class="${on ? "bg-primary/10 p-1 rounded-lg mb-1" : "mb-1"}">${icon(it.icon)}</div>
+        <span class="text-[10px] font-bold uppercase tracking-wider">${it.label}</span></button>`;
+    }).join("")}</nav>`;
+}
+function statusChip(s) { return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${STATUS_STYLE[s] || "bg-surface-container text-secondary"} uppercase tracking-tight">${s}</span>`; }
+
+function reportRow(r, showAuthor = false) {
+  const meta = `${r.date} • ${r.time}`;
+  return `<div onclick="navigate('/preview?id=${r.id}')" class="precision-card px-4 py-3 flex justify-between items-center hover:border-primary/30 transition-colors cursor-pointer group active-scale">
+    <div class="flex flex-col min-w-0">
+      <span class="text-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">${r.title}</span>
+      <span class="text-[11px] text-secondary mt-0.5 flex items-center gap-1 truncate">${icon("location_on","text-[13px]")}${r.siteName}</span>
+      <span class="text-[11px] text-secondary font-mono mt-0.5">${meta}${showAuthor ? " • " + r.author : ""}</span>
+    </div>
+    ${statusChip(r.status)}
+  </div>`;
+}
+
+/* --------------------------- Login -------------------------------- */
+function renderLogin() {
+  return `
+  <div class="min-h-screen flex flex-col">
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-white/80 backdrop-blur-md border-b border-outline-variant">
+      <div class="flex items-center gap-2">${icon("construction","text-primary text-2xl")}<h1 class="font-headline-md text-primary tracking-tight">BAUSTELLE</h1></div>
+      <button class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container transition-colors"><span class="font-label-md uppercase">DE</span>${icon("language","text-sm")}</button>
+    </header>
+    <main class="flex-grow flex items-center justify-center px-margin-mobile pt-24 pb-12">
+      <div class="w-full max-w-md bg-white rounded-xl border border-outline-variant p-8 flex flex-col gap-6 shadow-sm">
+        <div class="flex flex-col gap-2 text-center">
+          <h2 class="font-headline-lg text-on-surface">Anmeldung</h2>
+          <p class="font-body-md text-secondary">Zugang für Baustellenpersonal und Projektleitung.</p>
+        </div>
+        <form id="loginForm" class="flex flex-col gap-5">
+          <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant" for="identity">E-Mail oder Telefonnummer</label>
+            <input id="identity" type="text" placeholder="name@firma.de" autocomplete="username" class="field"/></div>
+          <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant" for="password">Passwort</label>
+            <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" class="field"/></div>
+          <p id="loginError" class="hidden text-error font-label-md items-center gap-1">${icon("error","text-[18px]")}<span>Unbekannte Kennung. Nutze die Demo-Buttons unten.</span></p>
+          <button type="submit" class="h-12 w-full bg-primary-container text-white font-headline-md rounded-lg transition-all hover:bg-primary active:scale-[0.98] shadow-md shadow-primary/20">Anmelden</button>
+        </form>
+        <div class="flex items-center gap-3"><div class="h-px flex-1 bg-outline-variant"></div><span class="text-label-sm text-secondary uppercase tracking-widest">Demo-Zugang</span><div class="h-px flex-1 bg-outline-variant"></div></div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="login('worker@baustelle.de')" class="flex flex-col items-start gap-2 p-4 rounded-lg border border-outline-variant hover:border-primary hover:bg-surface-container-low transition-all text-left">
+            <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">${icon("engineering")}</div>
+            <span class="font-semibold text-on-surface">Als Worker</span><span class="text-label-sm text-secondary">Marco Rossi</span></button>
+          <button onclick="login('manager@baustelle.de')" class="flex flex-col items-start gap-2 p-4 rounded-lg border border-outline-variant hover:border-primary hover:bg-surface-container-low transition-all text-left">
+            <div class="w-9 h-9 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center">${icon("supervisor_account")}</div>
+            <span class="font-semibold text-on-surface">Als Manager</span><span class="text-label-sm text-secondary">Marcus Weber</span></button>
+        </div>
+      </div>
+    </main>
+  </div>`;
+}
+renderLogin._after = () => {
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!login(document.getElementById("identity").value)) { const el = document.getElementById("loginError"); el.classList.remove("hidden"); el.classList.add("flex"); }
+  });
+};
+
+/* --------------------------- Worker Home -------------------------- */
+function renderWorkerHome() {
+  const u = state.user;
+  const sites = workerSites(u.id);
+  const primary = sites[0];
+  const myReports = state.reports.filter(r => r.authorId === u.id).slice(0, 3);
+  return `
+  ${topBar(`<span class="text-[12px] font-semibold text-secondary tracking-wide uppercase">${u.name}</span>${icon("language","text-secondary")}`)}
+  <main class="pt-24 px-margin-mobile pb-28 flex flex-col gap-8 max-w-lg mx-auto">
+    <section>
+      <p class="text-[12px] font-bold text-primary uppercase tracking-[0.1em] mb-1">Guten Morgen, ${u.first}</p>
+      <h1 class="text-display-lg text-on-surface">Dein Arbeitstag</h1>
+    </section>
+
+    <section class="precision-card overflow-hidden">
+      <div class="bg-surface-container-low px-4 py-2 border-b border-surface-container flex justify-between items-center">
+        <span class="text-[11px] font-bold text-secondary uppercase tracking-wider">Aktuelle Baustelle</span>
+        <span class="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">Heute</span>
+      </div>
+      <div class="p-5">
+        <h2 class="text-2xl font-bold text-on-surface leading-tight">${primary ? primary.project.name : "Keine Zuweisung"}</h2>
+        <div class="flex items-center gap-1.5 mt-2 text-secondary">${icon("location_on","text-[16px]")}<p class="text-sm font-medium">${primary ? primary.site.address : "Kontaktiere deinen Bauleiter"}</p></div>
+        <div class="mt-6 grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1"><span class="text-[10px] text-secondary font-bold uppercase tracking-widest">Standort</span><span class="text-md font-semibold text-on-surface">${primary ? primary.site.name : "—"}</span></div>
+          <div class="flex flex-col gap-1 border-l border-surface-container pl-4"><span class="text-[10px] text-secondary font-bold uppercase tracking-widest">Wetter</span><span class="text-md font-semibold text-on-surface">12°C Bewölkt</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <button onclick="navigate('/new')" class="w-full h-14 flex items-center justify-center gap-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 active-scale transition-all duration-200 group">
+        ${icon("add","font-bold text-2xl group-hover:rotate-90 transition-transform duration-300")}<span class="text-md font-bold uppercase tracking-widest">Neuer Bericht</span>
+      </button>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <div class="flex justify-between items-baseline border-b border-surface-container pb-2">
+        <h3 class="text-xl font-bold text-on-surface tracking-tight">Meine Berichte</h3>
+        <button onclick="navigate('/reports')" class="text-[12px] font-bold text-primary uppercase tracking-wider hover:underline">Alle sehen</button>
+      </div>
+      <div class="flex flex-col gap-3">${myReports.length ? myReports.map(r => reportRow(r)).join("") : emptyState("Noch keine Berichte","Tippe auf „Neuer Bericht“ um zu starten.")}</div>
+    </section>
+  </main>
+  ${bottomNav(home())}`;
+}
+function emptyState(title, sub) {
+  return `<div class="precision-card p-8 flex flex-col items-center text-center gap-2 text-secondary">${icon("inbox","text-4xl opacity-40")}<p class="font-semibold text-on-surface">${title}</p><p class="text-sm">${sub}</p></div>`;
+}
+
+/* --------------------------- New Report --------------------------- */
+const MOCK_TRANSCRIPT = 'Die Fundamentarbeiten im Abschnitt B wurden heute erfolgreich abgeschlossen. Die Bewehrungsabnahme durch den Prüfstatiker ist für morgen früh 08:30 Uhr angesetzt. Materiallieferung für das Mauerwerk wurde bestätigt.';
+
+function renderNewReport() {
+  const sites = workerSites(state.user.id);
+  if (!sites.length) {
+    return `${subBar("Neuer Bericht","/worker")}<main class="pt-28 px-margin-mobile max-w-lg mx-auto">${emptyState("Keine Baustelle zugewiesen","Dein Bauleiter muss dich zuerst einer Baustelle zuweisen.")}</main>`;
+  }
+  const opts = sites.map(s => `<option value="${s.site.id}">${s.project.name} — ${s.site.name}</option>`).join("");
+  return `
+  ${subBar("Tagesbericht erstellen","/worker", `<button id="btnPreview" class="text-secondary font-semibold text-sm pointer-events-none opacity-40">Vorschau</button>`)}
+  <main class="flex-1 flex flex-col pt-24 px-margin-mobile max-w-lg mx-auto w-full gap-7 pb-16">
+    <!-- Step 1: Site selection -->
+    <div class="flex flex-col gap-2">
+      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant flex items-center gap-1">${icon("pin_drop","text-[16px] text-primary")} Baustelle wählen</label>
+      <select id="siteSelect" class="field">${opts}</select>
+      <p id="siteMeta" class="text-[12px] text-secondary flex items-center gap-1"></p>
+    </div>
+
+    <div class="flex items-center justify-between text-on-surface-variant text-sm border-t border-surface-container pt-4">
+      <span id="reportDate"></span>
+      <span id="liveDot" class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-outline-variant"></span> Bereit</span>
+    </div>
+
+    <!-- Step 2: Voice recording -->
+    <div class="flex flex-col items-center justify-center py-8 bg-surface-container-low rounded-[2rem] border border-surface-variant/50 shadow-sm relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-50"></div>
+      <div class="relative z-10 flex flex-col items-center gap-5 w-full">
+        <div id="timer" class="text-4xl font-mono font-bold tracking-tight text-on-surface">00:00</div>
+        <div id="waveform" class="flex items-end justify-center gap-[4px] h-20 w-full px-8">${Array.from({length:15}).map(()=>`<div class="waveform-bar h-2" style="opacity:.3"></div>`).join("")}</div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="relative"><button id="btnRecord" class="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-on-primary shadow-xl relative z-10 active-scale transition-transform">${icon("mic","text-3xl")}</button><div class="absolute -inset-2 bg-primary/10 rounded-full -z-0"></div></div>
+          <p id="recStatus" class="text-on-surface-variant text-sm font-medium">Tippe zum Aufnehmen · sprich in deiner Sprache</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: German transcript (editable) -->
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Transkription (Deutsch)</label>
+        <span class="text-primary text-xs font-semibold flex items-center gap-1">${icon("edit","text-sm")} Bearbeitbar</span>
+      </div>
+      <textarea id="transcript" rows="5" placeholder="Die deutsche Transkription erscheint hier nach der Aufnahme…" class="fieldta min-h-[130px] leading-relaxed"></textarea>
+      <p class="text-[11px] text-on-surface-variant italic">Prüfe und korrigiere den Text vor dem Absenden — er wird nicht automatisch übernommen.</p>
+    </div>
+
+    <!-- Step 4: Structured fields -->
+    <div class="flex flex-col gap-3">
+      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Strukturierte Daten <span class="text-secondary font-normal normal-case tracking-normal">(automatisch erkannt · editierbar)</span></label>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1"><span class="text-[11px] font-semibold text-secondary">Arbeitsstunden</span><input id="fHours" class="field" value="68.5"/></div>
+        <div class="flex flex-col gap-1"><span class="text-[11px] font-semibold text-secondary">Personal vor Ort</span><input id="fCrew" class="field" value="10"/></div>
+        <div class="flex flex-col gap-1 col-span-2"><span class="text-[11px] font-semibold text-secondary">Wetter</span><input id="fWeather" class="field" value="Trocken, ca. 22°C"/></div>
+        <div class="flex flex-col gap-1 col-span-2"><span class="text-[11px] font-semibold text-secondary">Besondere Vorkommnisse</span><input id="fIncidents" class="field" value="Keine"/></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <button id="btnDiscard" class="flex items-center justify-center gap-2 py-4 bg-surface-container-high rounded-xl font-semibold text-on-surface hover:bg-surface-variant transition-colors border border-surface-variant/30">${icon("restart_alt")} Verwerfen</button>
+      <button id="btnSave" class="flex items-center justify-center gap-2 py-4 bg-primary text-on-primary rounded-xl font-semibold shadow-lg shadow-primary/20 hover:bg-primary-container transition-all disabled:opacity-40 disabled:pointer-events-none" disabled>${icon("check_circle")} Absenden</button>
+    </div>
+  </main>`;
+}
+renderNewReport._after = () => {
+  const now = new Date();
+  const days = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  const months = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  document.getElementById("reportDate").textContent = `${days[now.getDay()]}, ${now.getDate()}. ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  const $ = id => document.getElementById(id);
+  const btnRecord = $("btnRecord"), recStatus = $("recStatus"), timerEl = $("timer"), liveDot = $("liveDot");
+  const bars = [...document.querySelectorAll("#waveform .waveform-bar")];
+  const transcript = $("transcript"), btnSave = $("btnSave"), btnPreview = $("btnPreview"), siteSelect = $("siteSelect"), siteMeta = $("siteMeta");
+
+  function updateSiteMeta() { const ctx = siteCtx(siteSelect.value); siteMeta.innerHTML = ctx ? `<span class="material-symbols-outlined text-[14px]">location_on</span>${ctx.site.address}` : ""; }
+  updateSiteMeta(); siteSelect.addEventListener("change", updateSiteMeta);
+
+  let recording = false, seconds = 0, timerInt = null, waveInt = null, typeInt = null;
+  const fmt = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+  const startWave = () => waveInt = setInterval(() => bars.forEach(b => { b.style.height = (8 + Math.round(Math.random()*68)) + "px"; b.style.opacity = "1"; }), 130);
+  const stopWave = () => { clearInterval(waveInt); bars.forEach(b => { b.style.height = "8px"; b.style.opacity = ".3"; }); };
+
+  function enableSave() { const has = transcript.value.trim().length > 0; btnSave.disabled = !has; if (has) { btnPreview.classList.remove("pointer-events-none","opacity-40","text-secondary"); btnPreview.classList.add("text-primary"); } }
+  transcript.addEventListener("input", enableSave);
+
+  function typeTranscript() {
+    let i = 0; transcript.value = ""; const step = Math.ceil(MOCK_TRANSCRIPT.length / 40);
+    recStatus.textContent = "Übersetze & transkribiere…";
+    typeInt = setInterval(() => { i += step; transcript.value = MOCK_TRANSCRIPT.slice(0, i); transcript.scrollTop = transcript.scrollHeight;
+      if (i >= MOCK_TRANSCRIPT.length) { transcript.value = MOCK_TRANSCRIPT; clearInterval(typeInt); recStatus.textContent = "Transkription abgeschlossen ✓"; enableSave(); } }, 40);
+  }
+
+  btnRecord.addEventListener("click", () => {
+    recording = !recording;
+    if (recording) {
+      btnRecord.classList.add("recording-pulse"); btnRecord.innerHTML = '<span class="material-symbols-outlined text-3xl">stop</span>';
+      recStatus.textContent = "Sprachaufnahme läuft…"; liveDot.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-500"></span> Live';
+      timerInt = setInterval(() => { seconds++; timerEl.innerHTML = fmt(seconds) + '<span class="text-primary animate-pulse">.</span>'; }, 1000); startWave();
+    } else {
+      btnRecord.classList.remove("recording-pulse"); btnRecord.innerHTML = '<span class="material-symbols-outlined text-3xl">mic</span>';
+      clearInterval(timerInt); stopWave(); timerEl.textContent = fmt(seconds); typeTranscript();
+    }
+  });
+
+  $("btnDiscard").addEventListener("click", () => {
+    if (recording) btnRecord.click(); clearInterval(typeInt);
+    seconds = 0; timerEl.textContent = "00:00"; transcript.value = "";
+    recStatus.textContent = "Tippe zum Aufnehmen · sprich in deiner Sprache";
+    liveDot.innerHTML = '<span class="w-2 h-2 rounded-full bg-outline-variant"></span> Bereit'; enableSave();
+  });
+
+  function commit() {
+    const ctx = siteCtx(siteSelect.value); const d = new Date(); const pad = n => String(n).padStart(2,"0");
+    const id = "STR-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + pad(d.getDate()) + pad(d.getMinutes()) + pad(d.getSeconds());
+    const rep = {
+      id, title: transcript.value.trim().split(/[.\n]/)[0].slice(0,44) || "Neuer Tagesbericht",
+      projectId: ctx.project.id, projectName: ctx.project.name, siteId: ctx.site.id, siteName: ctx.site.name,
+      date: `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      status: "Eingereicht", authorId: state.user.id, author: state.user.name, body: transcript.value.trim(),
+      structured: { hours: $("fHours").value, crew: $("fCrew").value, weather: $("fWeather").value, incidents: $("fIncidents").value },
+    };
+    state.reports.unshift(rep); save(); return id;
+  }
+  btnSave.addEventListener("click", () => navigate("/preview?id=" + commit()));
+  btnPreview.addEventListener("click", () => { if (!btnSave.disabled) navigate("/preview?id=" + commit()); });
+  cleanup = () => { clearInterval(timerInt); clearInterval(waveInt); clearInterval(typeInt); };
+};
+
+/* --------------------------- Report Preview ----------------------- */
+function renderPreview(id) {
+  const r = state.reports.find(x => x.id === id) || state.reports[0];
+  const st = r.structured || { hours: "68.50", crew: "10", weather: "Trocken, ca. 22°C", incidents: "Keine sicherheitsrelevanten Zwischenfälle gemeldet." };
+  const body = r.body
+    ? `<p class="mb-4">${r.body}</p>`
+    : `<p class="mb-4">Die Arbeiten an der ${r.projectName} (${r.siteName}) wurden heute planmäßig fortgesetzt.</p>
+       <div class="space-y-3 pl-4 border-l-2 border-primary/20">
+         <p class="text-body-md"><span class="font-bold text-primary mr-2">01.</span>Materiallieferung bestätigt und qualitätsgeprüft.</p>
+         <p class="text-body-md"><span class="font-bold text-primary mr-2">02.</span>Zwei Trupps mit den Hauptgewerken beschäftigt.</p>
+         <p class="text-body-md"><span class="font-bold text-primary mr-2">03.</span>Wetterbedingungen begünstigten den Baufortschritt.</p>
+       </div>`;
+  return `
+  <div class="bg-surface-container min-h-screen pb-32">
+  <header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-touch-target-min bg-white/80 backdrop-blur-md border-b border-outline/20">
+    <div class="flex items-center gap-2">${icon("architecture","text-primary")}<h1 class="font-label-md text-label-md tracking-[0.1em] text-primary">BAUSTELLE PRO</h1></div>
+    <button onclick="history.length>1?history.back():navigate('${home()}')" class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-high transition-colors">${icon("close","text-secondary")}</button>
+  </header>
+  <main class="mt-touch-target-min p-margin-mobile md:p-12 flex justify-center">
+    <article class="a4-container mx-auto bg-white border border-outline/10 p-8 md:p-12 report-shadow relative overflow-hidden rounded-sm">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-4 border-b border-surface-container-highest pb-8 mb-8">
+        <div class="space-y-1">
+          <div class="inline-flex items-center px-2 py-1 bg-primary/5 text-primary font-label-sm uppercase tracking-wider rounded-sm mb-2">Bautagesbericht</div>
+          <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold tracking-tight">${r.projectName}</h2>
+          <p class="font-label-sm text-secondary tracking-widest uppercase">ID: #${r.id} · ${statusChip(r.status).replace(/<[^>]+>/g,"").trim()}</p>
+        </div>
+        <div class="text-left md:text-right"><div class="bg-surface-container-lowest border border-outline/10 p-3 rounded-md"><p class="font-headline-md text-on-surface">${r.date}</p><p class="font-label-sm text-secondary uppercase tracking-tight">${r.time} CET</p></div></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div class="relative pl-6 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-primary/20">
+          <h3 class="font-label-sm text-secondary uppercase tracking-widest mb-2">Baustelle</h3>
+          <p class="font-body-lg font-semibold text-on-surface leading-tight mb-1">${r.siteName}</p><p class="font-body-md text-secondary">${(siteCtx(r.siteId)||{}).site?.address || ""}</p>
+        </div>
+        <div class="relative pl-6 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-primary/20">
+          <h3 class="font-label-sm text-secondary uppercase tracking-widest mb-2">Mitarbeiter</h3>
+          <div class="flex items-center gap-2 mb-1">${icon("account_circle","text-primary text-[18px]")}<p class="font-body-lg font-semibold text-on-surface">${r.author}</p></div><p class="font-body-md text-secondary">Facharbeiter / Polier</p>
+        </div>
+      </div>
+      <div class="mb-10">
+        <div class="flex items-center gap-2 mb-4">${icon("subject","text-primary text-[20px]")}<h3 class="font-label-sm text-secondary uppercase tracking-widest">Bericht (Deutsch)</h3></div>
+        <div class="p-6 md:p-8 bg-surface-container-low border border-outline/10 rounded-sm text-on-surface leading-relaxed">${body}
+          <p class="mt-4 pt-4 border-t border-outline/10 font-medium text-secondary">Besondere Vorkommnisse: <span class="text-on-surface font-normal">${st.incidents}</span></p></div>
+      </div>
+      <div class="mb-8 overflow-hidden rounded-sm border border-outline/10">
+        <table class="w-full text-left"><thead><tr class="bg-surface-container-high border-b border-outline/20">
+          <th class="p-4 font-label-sm text-secondary uppercase tracking-widest">Kennzahl</th><th class="p-4 font-label-sm text-secondary uppercase tracking-widest text-right">Wert</th></tr></thead>
+          <tbody class="divide-y divide-outline/10">
+            <tr><td class="p-4 font-medium">Arbeitsstunden</td><td class="p-4 text-right font-mono font-semibold">${st.hours}</td></tr>
+            <tr><td class="p-4 font-medium">Personal vor Ort</td><td class="p-4 text-right font-mono font-semibold">${st.crew}</td></tr>
+            <tr><td class="p-4 font-medium">Wetter</td><td class="p-4 text-right font-mono font-semibold">${st.weather}</td></tr>
+          </tbody></table>
+      </div>
+      <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 -rotate-45 translate-x-16 -translate-y-16"></div>
+      <div class="absolute bottom-0 left-0 w-16 h-1 bg-primary"></div>
+    </article>
+  </main>
+  <div class="fixed bottom-8 left-0 right-0 z-50 px-margin-mobile pointer-events-none">
+    <div class="max-w-md mx-auto bg-white/90 backdrop-blur-lg border border-outline/20 p-2 flex gap-2 rounded-2xl shadow-2xl pointer-events-auto">
+      <button onclick="alert('Freigabe-Link kopiert (Demo)')" class="flex-1 h-12 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors flex items-center justify-center gap-2 font-label-md text-on-surface">${icon("ios_share","text-secondary")}<span>TEILEN</span></button>
+      <button onclick="alert('PDF-Export gestartet (Demo)')" class="flex-1 h-12 rounded-xl bg-primary text-on-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 font-label-md shadow-lg shadow-primary/20">${icon("file_download")}<span>PDF EXPORT</span></button>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* --------------------------- Manager Dashboard -------------------- */
+function renderManagerDashboard() {
+  const u = state.user;
+  const siteCount = state.projects.reduce((n, p) => n + p.sites.length, 0);
+  return `
+  ${topBar(`<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors">${icon("notifications","text-secondary")}</button>
+    <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-secondary font-bold text-sm">${initials(u.name)}</div>`)}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-8">
+    <section><p class="text-sm font-medium text-secondary mb-1">Guten Morgen, ${u.first}</p><h2 class="text-3xl font-bold text-on-surface tracking-tight">Dashboard</h2></section>
+
+    <section class="overflow-x-auto pb-2 -mx-margin-mobile px-margin-mobile flex gap-4 no-scrollbar">
+      <div class="min-w-[140px] flex-shrink-0 modern-card p-4 flex flex-col gap-3"><div class="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center">${icon("architecture","text-primary")}</div><div><p class="text-2xl font-bold">${String(state.projects.length).padStart(2,"0")}</p><p class="text-xs font-medium text-secondary uppercase tracking-wider">Projekte</p></div></div>
+      <div class="min-w-[140px] flex-shrink-0 modern-card p-4 flex flex-col gap-3"><div class="w-10 h-10 rounded-xl bg-tertiary/10 flex items-center justify-center">${icon("location_on","text-tertiary")}</div><div><p class="text-2xl font-bold">${String(siteCount).padStart(2,"0")}</p><p class="text-xs font-medium text-secondary uppercase tracking-wider">Standorte</p></div></div>
+      <div class="min-w-[140px] flex-shrink-0 modern-card p-4 flex flex-col gap-3"><div class="w-10 h-10 rounded-xl bg-secondary-container/30 flex items-center justify-center">${icon("description","text-secondary")}</div><div><p class="text-2xl font-bold">${String(state.reports.length).padStart(2,"0")}</p><p class="text-xs font-medium text-secondary uppercase tracking-wider">Berichte</p></div></div>
+    </section>
+
+    <section class="space-y-4"><h3 class="text-lg font-bold text-on-surface">Neueste Berichte</h3>
+      <div class="space-y-3">${state.reports.slice(0,3).map(r => reportRow(r, true)).join("") || emptyState("Keine Berichte","Noch keine eingereichten Berichte.")}</div></section>
+
+    <section class="space-y-4"><h3 class="text-lg font-bold text-on-surface">Schnellzugriff</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="navigate('/project-new')" class="modern-card p-4 flex flex-col items-start gap-3 hover:bg-surface-container transition-colors text-left group"><div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">${icon("add_box")}</div><span class="text-sm font-semibold">Projekt neu</span></button>
+        <button onclick="navigate('/projects')" class="modern-card p-4 flex flex-col items-start gap-3 hover:bg-surface-container transition-colors text-left group"><div class="w-10 h-10 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center group-hover:bg-tertiary group-hover:text-white transition-colors">${icon("architecture")}</div><span class="text-sm font-semibold">Projekte</span></button>
+        <button onclick="navigate('/reports')" class="modern-card p-4 flex flex-col items-start gap-3 hover:bg-surface-container transition-colors text-left group"><div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center group-hover:bg-secondary group-hover:text-white transition-colors">${icon("assignment")}</div><span class="text-sm font-semibold">Alle Berichte</span></button>
+        <button onclick="navigate('/team')" class="modern-card p-4 flex flex-col items-start gap-3 hover:bg-surface-container transition-colors text-left group"><div class="w-10 h-10 rounded-xl bg-on-surface/5 text-on-surface flex items-center justify-center group-hover:bg-on-surface group-hover:text-white transition-colors">${icon("group")}</div><span class="text-sm font-semibold">Team</span></button>
+      </div>
+    </section>
+  </main>
+  ${bottomNav(home())}`;
+}
+
+/* --------------------------- Projects list ------------------------ */
+function renderProjects() {
+  return `
+  ${topBar(`<button onclick="navigate('/project-new')" class="h-9 px-3 flex items-center gap-1 bg-primary text-white rounded-lg text-xs font-bold uppercase tracking-wide active-scale">${icon("add","text-[18px]")} Neu</button>`)}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-6">
+    <h2 class="text-3xl font-bold text-on-surface tracking-tight">Projekte</h2>
+    <div class="space-y-3">
+      ${state.projects.map(p => {
+        const rc = projectReports(p.id).length, wc = projectWorkers(p.id).length;
+        return `<div onclick="navigate('/project?id=${p.id}')" class="modern-card p-3 flex gap-4 items-center cursor-pointer active-scale hover:border-primary/40 transition-colors">
+          <div class="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-secondary/70 to-tertiary flex items-center justify-center">${icon("apartment","text-white/70 text-3xl")}</div>
+          <div class="flex-1 min-w-0"><h4 class="font-bold text-on-surface truncate">${p.name}</h4><p class="text-xs text-secondary truncate">${p.client}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-xs text-secondary flex items-center gap-1">${icon("location_on","text-[14px]")}${p.sites.length} Std.</span>
+              <span class="w-1 h-1 rounded-full bg-outline-variant"></span><span class="text-xs text-secondary flex items-center gap-1">${icon("group","text-[14px]")}${wc}</span>
+              <span class="w-1 h-1 rounded-full bg-outline-variant"></span><span class="text-xs text-secondary">${rc} Ber.</span></div></div>
+          <div class="flex flex-col items-end gap-1"><div class="h-1.5 w-12 bg-surface-container-highest rounded-full overflow-hidden"><div class="h-full ${p.progress<30?'bg-error':'bg-primary'} rounded-full" style="width:${p.progress}%"></div></div><span class="text-[10px] font-bold text-secondary">${p.progress}%</span></div>
+        </div>`; }).join("")}
+    </div>
+  </main>
+  ${bottomNav("/projects")}`;
+}
+
+/* --------------------------- Project detail ----------------------- */
+function renderProjectDetail(id) {
+  const p = state.projects.find(x => x.id === id);
+  if (!p) return renderNotFound();
+  const reports = projectReports(p.id);
+  return `
+  ${subBar(p.name, "/projects")}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-8">
+    <section class="modern-card p-5">
+      <div class="flex justify-between items-start"><div><p class="text-xs font-bold text-secondary uppercase tracking-widest">Auftraggeber</p><p class="text-lg font-bold text-on-surface">${p.client}</p></div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${p.status==='Aktiv'?'bg-green-100 text-green-700':p.status==='Pausiert'?'bg-amber-100 text-amber-700':'bg-surface-container text-secondary'} uppercase">${p.status}</span></div>
+      <div class="mt-4"><div class="flex justify-between text-xs mb-1"><span class="text-secondary font-semibold">Fortschritt</span><span class="font-bold">${p.progress}%</span></div><div class="h-2 bg-surface-container-highest rounded-full overflow-hidden"><div class="h-full ${p.progress<30?'bg-error':'bg-primary'} rounded-full" style="width:${p.progress}%"></div></div></div>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-on-surface">Standorte (${p.sites.length})</h3>
+        <button onclick="navigate('/site-new?projectId=${p.id}')" class="h-8 px-3 flex items-center gap-1 bg-primary/10 text-primary rounded-lg text-xs font-bold uppercase tracking-wide active-scale">${icon("add","text-[16px]")} Standort</button></div>
+      ${p.sites.length ? p.sites.map(s => { const wc = siteWorkers(s.id).length, rc = siteReports(s.id).length; return `
+        <div class="modern-card p-4">
+          <div class="flex justify-between items-start gap-3"><div class="min-w-0"><h4 class="font-bold text-on-surface truncate">${s.name}</h4><p class="text-xs text-secondary flex items-center gap-1 mt-1 truncate">${icon("location_on","text-[14px]")}${s.address}</p></div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700 uppercase flex-shrink-0">${s.status}</span></div>
+          <div class="flex items-center gap-4 mt-3 pt-3 border-t border-surface-container">
+            <span class="text-xs text-secondary flex items-center gap-1">${icon("group","text-[16px]")}${wc} Mitarbeiter</span>
+            <span class="text-xs text-secondary flex items-center gap-1">${icon("description","text-[16px]")}${rc} Berichte</span></div>
+          <button onclick="navigate('/assign?siteId=${s.id}')" class="mt-3 w-full h-10 flex items-center justify-center gap-2 bg-primary text-on-primary rounded-lg text-xs font-bold uppercase tracking-wide shadow-sm shadow-primary/20 hover:bg-primary-container active-scale transition-all">${icon("person_add","text-[18px]")} Team zuweisen</button>
+        </div>`; }).join("") : emptyState("Noch keine Standorte","Füge den ersten Standort hinzu.")}
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="text-lg font-bold text-on-surface">Berichte (${reports.length})</h3>
+      <div class="space-y-3">${reports.length ? reports.map(r => reportRow(r, true)).join("") : emptyState("Keine Berichte","Für dieses Projekt liegen noch keine Berichte vor.")}</div>
+    </section>
+  </main>`;
+}
+
+/* --------------------------- Create Project ----------------------- */
+function renderProjectForm() {
+  return `
+  ${subBar("Projekt anlegen", "/projects")}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto">
+    <form id="projForm" class="flex flex-col gap-5">
+      <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant">Projektname *</label><input name="name" class="field" placeholder="z. B. Wohnanlage Lindenstraße" required/></div>
+      <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant">Auftraggeber</label><input name="client" class="field" placeholder="z. B. Stadtbau GmbH"/></div>
+      <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant">Startdatum</label><input name="start" type="date" class="field"/></div>
+      <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant">Status</label>
+        <select name="status" class="field"><option>Aktiv</option><option>In Planung</option><option>Pausiert</option></select></div>
+      <div class="grid grid-cols-2 gap-4 mt-2">
+        <button type="button" onclick="navigate('/projects')" class="py-4 bg-surface-container-high rounded-xl font-semibold text-on-surface hover:bg-surface-variant transition-colors">Abbrechen</button>
+        <button type="submit" class="py-4 bg-primary text-on-primary rounded-xl font-semibold shadow-lg shadow-primary/20 hover:bg-primary-container transition-all flex items-center justify-center gap-2">${icon("check")} Anlegen</button>
+      </div>
+    </form>
+  </main>`;
+}
+renderProjectForm._after = () => {
+  document.getElementById("projForm").addEventListener("submit", (e) => {
+    e.preventDefault(); const f = e.target;
+    const name = f.name.value.trim(); if (!name) return;
+    const id = "p-" + Date.now();
+    state.projects.unshift({ id, name, client: f.client.value.trim() || "—", start: f.start.value || "", status: f.status.value, managerId: state.user.id, progress: 0, sites: [] });
+    save(); navigate("/project?id=" + id);
+  });
+};
+
+/* --------------------------- Add Site ----------------------------- */
+function renderSiteForm(params) {
+  const projectId = params.projectId;
+  const p = state.projects.find(x => x.id === projectId);
+  if (!p) return renderNotFound();
+  return `
+  ${subBar("Standort hinzufügen", "/project?id=" + projectId)}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto">
+    <p class="text-sm text-secondary mb-5">Projekt: <span class="font-semibold text-on-surface">${p.name}</span></p>
+    <form id="siteForm" class="flex flex-col gap-5">
+      <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant">Standort-Name *</label><input name="name" class="field" placeholder="z. B. Abschnitt B · Tiefgarage" required/></div>
+      <div class="flex flex-col gap-2"><label class="font-label-md text-on-surface-variant">Adresse</label><input name="address" class="field" placeholder="Straße, PLZ Ort"/></div>
+      <div class="grid grid-cols-2 gap-4 mt-2">
+        <button type="button" onclick="navigate('/project?id=${projectId}')" class="py-4 bg-surface-container-high rounded-xl font-semibold text-on-surface hover:bg-surface-variant transition-colors">Abbrechen</button>
+        <button type="submit" class="py-4 bg-primary text-on-primary rounded-xl font-semibold shadow-lg shadow-primary/20 hover:bg-primary-container transition-all flex items-center justify-center gap-2">${icon("check")} Speichern</button>
+      </div>
+    </form>
+  </main>`;
+}
+renderSiteForm._after = (params) => {
+  document.getElementById("siteForm").addEventListener("submit", (e) => {
+    e.preventDefault(); const f = e.target; const p = state.projects.find(x => x.id === params.projectId);
+    const name = f.name.value.trim(); if (!p || !name) return;
+    p.sites.push({ id: "s-" + Date.now(), name, address: f.address.value.trim() || "—", status: "Aktiv" });
+    save(); navigate("/project?id=" + params.projectId);
+  });
+};
+
+/* --------------------------- Assign workers ----------------------- */
+function toggleAssignment(userId, siteId) {
+  const i = state.assignments.findIndex(a => a.userId === userId && a.siteId === siteId);
+  if (i >= 0) state.assignments.splice(i, 1); else state.assignments.push({ userId, siteId });
+  save(); rerender();
+}
+function renderAssign(siteId) {
+  const ctx = siteCtx(siteId);
+  if (!ctx) return renderNotFound();
+  return `
+  ${subBar("Team zuweisen", "/project?id=" + ctx.project.id)}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-5">
+    <div class="modern-card p-4"><p class="text-xs font-bold text-secondary uppercase tracking-widest">Standort</p><p class="font-bold text-on-surface">${ctx.site.name}</p><p class="text-xs text-secondary">${ctx.project.name}</p></div>
+    <p class="text-sm text-secondary">Wähle die Mitarbeiter, die auf dieser Baustelle Berichte erfassen dürfen.</p>
+    <div class="space-y-2">
+      ${state.workers.map(w => { const on = isAssigned(w.id, siteId); return `
+        <button onclick="toggleAssignment('${w.id}','${siteId}')" class="w-full modern-card p-3 flex items-center gap-3 text-left transition-colors ${on ? 'border-primary/50 bg-primary/5' : 'hover:bg-surface-container-low'}">
+          <div class="w-10 h-10 rounded-full ${on ? 'bg-primary text-white' : 'bg-surface-container-high text-secondary'} flex items-center justify-center font-bold text-sm flex-shrink-0">${initials(w.name)}</div>
+          <div class="flex-1 min-w-0"><p class="font-semibold text-on-surface truncate">${w.name}</p><p class="text-xs text-secondary">Sprache: ${w.lang}</p></div>
+          <div class="w-6 h-6 rounded-md border-2 ${on ? 'bg-primary border-primary text-white' : 'border-outline-variant'} flex items-center justify-center flex-shrink-0">${on ? icon("check","text-[16px]") : ""}</div>
+        </button>`; }).join("")}
+    </div>
+    <button onclick="navigate('/project?id=${ctx.project.id}')" class="w-full py-4 bg-primary text-on-primary rounded-xl font-semibold shadow-lg shadow-primary/20 hover:bg-primary-container transition-all flex items-center justify-center gap-2">${icon("check_circle")} Fertig</button>
+  </main>`;
+}
+
+/* --------------------------- Reports list ------------------------- */
+function renderReports() {
+  const role = state.user.role;
+  const list = role === "worker" ? state.reports.filter(r => r.authorId === state.user.id) : state.reports;
+  return `
+  ${topBar(role === "worker" ? `<button onclick="navigate('/new')" class="h-9 px-3 flex items-center gap-1 bg-primary text-white rounded-lg text-xs font-bold uppercase tracking-wide active-scale">${icon("add","text-[18px]")} Neu</button>` : `<span class="text-[12px] font-semibold text-secondary tracking-wide uppercase">${state.user.name}</span>`)}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-6">
+    <h2 class="text-3xl font-bold text-on-surface tracking-tight">${role === "worker" ? "Meine Berichte" : "Alle Berichte"}</h2>
+    <div class="flex flex-col gap-3">${list.length ? list.map(r => reportRow(r, role === "manager")).join("") : emptyState("Keine Berichte","Es liegen noch keine Berichte vor.")}</div>
+  </main>
+  ${bottomNav("/reports")}`;
+}
+
+/* --------------------------- Profile ------------------------------ */
+function renderProfile() {
+  const u = state.user;
+  const rows = u.role === "manager"
+    ? ["Konto & Firma","Team verwalten","Benachrichtigungen","Sprache & Region","Hilfe & Support"]
+    : ["Konto","Meine Baustellen","Sprache (Deutsch)","Benachrichtigungen","Hilfe & Support"];
+  return `
+  ${topBar("")}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-8">
+    <div class="flex flex-col items-center gap-4 pt-6">
+      <div class="w-24 h-24 rounded-full bg-primary/10 text-primary flex items-center justify-center text-3xl font-bold">${initials(u.name)}</div>
+      <div class="text-center"><h2 class="text-2xl font-bold text-on-surface">${u.name}</h2><p class="text-secondary">${u.title}</p>
+        <span class="inline-block mt-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${u.role === "manager" ? "bg-secondary/10 text-secondary" : "bg-primary/10 text-primary"}">${u.role === "manager" ? "Manager" : "Worker"}</span></div>
+    </div>
+    <div class="modern-card divide-y divide-surface-container">
+      ${rows.map(x => `<button ${x === "Team verwalten" ? `onclick="navigate('/team')"` : ""} class="w-full flex items-center justify-between p-4 hover:bg-surface-container-low transition-colors text-left"><span class="font-medium text-on-surface">${x}</span>${icon("chevron_right","text-secondary")}</button>`).join("")}
+    </div>
+    <button onclick="logout()" class="w-full h-12 flex items-center justify-center gap-2 bg-error-container text-on-error-container rounded-xl font-semibold hover:opacity-90 transition-opacity">${icon("logout")} Abmelden</button>
+    <p class="text-center text-label-sm text-outline">BAUSTELLE OS v4.2 · Prototyp</p>
+  </main>
+  ${bottomNav("/profile")}`;
+}
+
+/* --------------------------- Team roster -------------------------- */
+function renderTeam() {
+  const assignedCount = state.workers.filter(w => workerSites(w.id).length > 0).length;
+  return `
+  ${subBar("Team", home())}
+  <main class="pt-24 px-margin-mobile pb-28 max-w-lg mx-auto space-y-6">
+    <div class="flex items-baseline justify-between">
+      <h2 class="text-3xl font-bold text-on-surface tracking-tight">Mitarbeiter</h2>
+      <span class="text-sm text-secondary">${assignedCount}/${state.workers.length} zugewiesen</span>
+    </div>
+    <div class="space-y-3">
+      ${state.workers.map(w => {
+        const sites = workerSites(w.id);
+        const projects = [...new Set(sites.map(c => c.project.name))];
+        const summary = sites.length
+          ? `${sites.length} Standort${sites.length > 1 ? "e" : ""} · ${projects.join(", ")}`
+          : "Nicht zugewiesen";
+        return `
+        <div class="modern-card p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold flex-shrink-0">${initials(w.name)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2"><p class="font-semibold text-on-surface truncate">${w.name}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-container-high text-secondary uppercase tracking-wide flex-shrink-0">${w.lang}</span></div>
+            <p class="text-xs mt-1 flex items-center gap-1 ${sites.length ? "text-secondary" : "text-outline"}">${icon(sites.length ? "location_on" : "remove_circle_outline","text-[14px]")}<span class="truncate">${summary}</span></p>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+  </main>
+  ${bottomNav(home())}`;
+}
+
+function renderNotFound() { return `<div class="min-h-screen flex flex-col items-center justify-center gap-3"><p class="text-secondary">Seite nicht gefunden</p><button onclick="navigate('${state.user ? home() : "/login"}')" class="text-primary font-semibold">Zurück</button></div>`; }
+</script>
+</body>
+</html>
